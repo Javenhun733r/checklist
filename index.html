@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чеклист</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 8l4 4 8-9' fill='none' stroke='%23237a57' stroke-width='3'/></svg>">
+<style>
+  :root { color-scheme: light dark; --accent: light-dark(#1f6f4f, #6fcfa3); --muted: light-dark(#5b645f, #a3ada7); --line: light-dark(#cfd6d1, #3a433e); }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 36rem; padding: 3rem 1rem; font: 1.125rem/1.5 system-ui, sans-serif; background: light-dark(#f7f9f7, #161a18); color: light-dark(#18201c, #e8eeea); }
+  h1 { margin: 0; font-size: 2rem; }
+  #progress { margin: 0 0 1.5rem; color: var(--muted); }
+  form { display: flex; gap: .5rem; }
+  input[type=text] { flex: 1; min-width: 0; padding: .6rem .75rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--muted); border-radius: 6px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; min-width: 2.75rem; min-height: 2.75rem; }
+  form button { padding: 0 1rem; background: var(--accent); color: light-dark(#fff, #10251b); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ul { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+  li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+  label { flex: 1; min-width: 0; display: flex; gap: .75rem; padding: .6rem 0; cursor: pointer; overflow-wrap: anywhere; }
+  label span { min-width: 0; }
+  input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; accent-color: var(--accent); }
+  :checked + span { text-decoration: line-through; color: var(--muted); }
+  li button { background: transparent; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Чеклист</h1>
+  <p id="progress" role="status"></p>
+  <form id="form">
+    <input id="text" type="text" aria-label="Новий пункт" placeholder="Новий пункт" autocomplete="off" required>
+    <button>Додати</button>
+  </form>
+  <ul id="list"></ul>
+</main>
+<script src="checklist.js"></script>
+<script>
+  const KEY = 'checklist.items';
+  const $ = id => document.getElementById(id);
+  let items = parseItems(localStorage.getItem(KEY));
+
+  function render() {
+    $('list').replaceChildren(...items.map(item => {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      const span = document.createElement('span');
+      const del = document.createElement('button');
+      box.type = 'checkbox';
+      box.checked = item.done;
+      box.onchange = () => { item.done = box.checked; save(); };
+      span.textContent = item.text;
+      del.textContent = '✕';
+      del.ariaLabel = `Видалити: ${item.text}`;
+      del.onclick = () => { items = items.filter(i => i !== item); render(); save(); $('text').focus(); };
+      label.append(box, span);
+      li.append(label, del);
+      return li;
+    }));
+    showProgress();
+  }
+
+  function showProgress() {
+    $('progress').textContent = items.length
+      ? `Виконано ${items.filter(i => i.done).length} з ${items.length}`
+      : 'Поки порожньо. Додай перший пункт.';
+  }
+
+  function save() {
+    showProgress();
+    try { localStorage.setItem(KEY, JSON.stringify(items)); }
+    catch { $('progress').textContent = 'Не вдалося зберегти зміни в браузері.'; }
+  }
+
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const text = $('text').value.trim();
+    if (!text) return;
+    items.push({ text, done: false });
+    $('text').value = '';
+    render();
+    save();
+  };
+
+  // Keeps a second open tab from overwriting newer changes with its old list.
+  addEventListener('storage', e => {
+    if (e.key === KEY || e.key === null) { items = parseItems(localStorage.getItem(KEY)); render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>
