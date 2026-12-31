@@ -5,91 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Чеклист</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 8l4 4 8-9' fill='none' stroke='%23237a57' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&display=swap">
 <style>
-  :root { color-scheme: light dark; --accent: light-dark(#1f6f4f, #6fcfa3); --muted: light-dark(#5b645f, #a3ada7); --line: light-dark(#cfd6d1, #3a433e); }
+  :root { color-scheme: light; --night: #0d2b2a; --paper: #fffaf0; --ink: #1d2b28; --muted: #5a6762; --line: #e6dcc6; --red: #b3202c; --gold: #f2b632; }
   * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 36rem; padding: 3rem 1rem; font: 1.125rem/1.5 system-ui, sans-serif; background: light-dark(#f7f9f7, #161a18); color: light-dark(#18201c, #e8eeea); }
-  h1 { margin: 0; font-size: 2rem; }
-  #progress { margin: 0 0 1.5rem; color: var(--muted); }
+  body { margin: 0; min-height: 100vh; padding: 3rem 1rem; overflow-x: hidden; font: 1.125rem/1.5 system-ui, sans-serif; background: radial-gradient(circle at 50% 0, #1f5a50, var(--night) 32rem) var(--night); color: var(--ink); }
+
+  /* Snow: each layer slides down by exactly one tile, so the loop has no seam. */
+  body::before, body::after { content: ''; position: fixed; inset: -20rem 0 0; z-index: -1; pointer-events: none; background-size: 20rem 20rem; animation: snow 24s linear infinite; }
+  body::before { background-image: radial-gradient(circle at 15% 20%, #fff 2px, transparent 3px), radial-gradient(circle at 60% 45%, #fff 3px, transparent 4px), radial-gradient(circle at 85% 80%, #fff 2px, transparent 3px); opacity: .7; }
+  body::after { background-image: radial-gradient(circle at 35% 70%, #fff 1px, transparent 2px), radial-gradient(circle at 75% 15%, #fff 1px, transparent 2px), radial-gradient(circle at 10% 90%, #fff 1.5px, transparent 2.5px); opacity: .5; animation-duration: 40s; }
+  @keyframes snow { to { transform: translateY(20rem); } }
+
+  main { max-width: 34rem; margin: 0 auto; padding: 0 1.5rem 1.5rem; background: var(--paper); border-radius: 14px; box-shadow: 0 1.5rem 3rem #0006; }
+  h1 { margin: 1.25rem 0 0; font: 400 clamp(1.9rem, 8vw, 2.6rem)/1.15 'Yeseva One', Georgia, serif; color: var(--red); }
+  #progress { margin: .35rem 0 1.5rem; color: var(--muted); }
+
+  .garland { display: flex; justify-content: space-around; height: 2.5rem; margin: 0 -1.5rem; padding: 0 .75rem; border-top: 4px solid #2c6b4f; border-radius: 14px 14px 0 0; overflow: hidden; }
+  .garland i { flex: 0 1 .85rem; height: 1.2rem; margin-top: .15rem; border-radius: 45% 45% 50% 50%; background: #d9d3c4; transition: background .3s, box-shadow .3s; }
+  .garland i:nth-child(even) { margin-top: .6rem; }
+  .garland .lit { --glow: var(--gold); background: var(--glow); box-shadow: 0 0 .7rem var(--glow); }
+  .garland .lit:nth-child(3n + 2) { --glow: #e0394a; }
+  .garland .lit:nth-child(3n) { --glow: #2f9e6e; }
+
   form { display: flex; gap: .5rem; }
-  input[type=text] { flex: 1; min-width: 0; padding: .6rem .75rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--muted); border-radius: 6px; }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; min-width: 2.75rem; min-height: 2.75rem; }
-  form button { padding: 0 1rem; background: var(--accent); color: light-dark(#fff, #10251b); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  ul { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+  input[type=text] { flex: 1; min-width: 0; padding: .6rem .75rem; font: inherit; color: inherit; background: #fff; border: 1px solid #857d6b; border-radius: 8px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; min-width: 2.75rem; min-height: 2.75rem; }
+  form button { padding: 0 1rem; background: var(--red); color: #fff; }
+  form button:hover { background: #8f1621; }
+  :focus-visible { outline: 2px solid #1f6f4f; outline-offset: 2px; }
+  ul { list-style: none; margin: 1rem 0 0; padding: 0; }
   li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+  li:last-child { border: 0; }
   label { flex: 1; min-width: 0; display: flex; gap: .75rem; padding: .6rem 0; cursor: pointer; overflow-wrap: anywhere; }
   label span { min-width: 0; }
-  input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; accent-color: var(--accent); }
+  input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; accent-color: #1f6f4f; }
   :checked + span { text-decoration: line-through; color: var(--muted); }
   li button { background: transparent; color: var(--muted); }
+  li button:hover { color: var(--red); }
+
+  main { animation: arrive .7s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(-2rem); } }
+  .garland i { transform-origin: 50% -.5rem; animation: swing 3s ease-in-out infinite alternate; }
+  .garland .lit { animation: swing 3s ease-in-out infinite alternate, twinkle 2.4s ease-in-out infinite; }
+  .garland i:nth-child(3n + 2) { animation-delay: -1s; }
+  .garland i:nth-child(3n) { animation-delay: -1.8s; }
+  @keyframes swing { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  @keyframes twinkle { 50% { opacity: .45; } }
+  li { animation: slide-in .4s ease-out backwards; }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(-1.5rem); } }
+  li :checked { animation: pop .35s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.45) rotate(-10deg); } }
+
+  .confetti { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+  .confetti i { position: absolute; top: -1.5rem; width: .6rem; height: 1rem; border-radius: 2px; background: var(--gold); animation: fall 3.5s ease-in both; }
+  .confetti i:nth-child(3n) { background: #e0394a; }
+  .confetti i:nth-child(3n + 1) { background: #2f9e6e; }
+  .confetti i:nth-child(4n) { width: .8rem; height: .8rem; border-radius: 50%; }
+  @keyframes fall { to { transform: translate(4rem, calc(100vh + 3rem)) rotate(900deg); } }
+
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Чеклист</h1>
-  <p id="progress" role="status"></p>
-  <form id="form">
-    <input id="text" type="text" aria-label="Новий пункт" placeholder="Новий пункт" autocomplete="off" required>
-    <button>Додати</button>
-  </form>
-  <ul id="list"></ul>
-</main>
-<script src="checklist.js"></script>
-<script>
-  const KEY = 'checklist.items';
-  const $ = id => document.getElementById(id);
-  let items = parseItems(localStorage.getItem(KEY));
-
-  function render() {
-    $('list').replaceChildren(...items.map(item => {
-      const li = document.createElement('li');
-      const label = document.createElement('label');
-      const box = document.createElement('input');
-      const span = document.createElement('span');
-      const del = document.createElement('button');
-      box.type = 'checkbox';
-      box.checked = item.done;
-      box.onchange = () => { item.done = box.checked; save(); };
-      span.textContent = item.text;
-      del.textContent = '✕';
-      del.ariaLabel = `Видалити: ${item.text}`;
-      del.onclick = () => { items = items.filter(i => i !== item); render(); save(); $('text').focus(); };
-      label.append(box, span);
-      li.append(label, del);
-      return li;
-    }));
-    showProgress();
-  }
-
-  function showProgress() {
-    $('progress').textContent = items.length
-      ? `Виконано ${items.filter(i => i.done).length} з ${items.length}`
-      : 'Поки порожньо. Додай перший пункт.';
-  }
-
-  function save() {
-    showProgress();
-    try { localStorage.setItem(KEY, JSON.stringify(items)); }
-    catch { $('progress').textContent = 'Не вдалося зберегти зміни в браузері.'; }
-  }
-
-  $('form').onsubmit = e => {
-    e.preventDefault();
-    const text = $('text').value.trim();
-    if (!text) return;
-    items.push({ text, done: false });
-    $('text').value = '';
-    render();
-    save();
-  };
-
-  // Keeps a second open tab from overwriting newer changes with its old list.
-  addEventListener('storage', e => {
-    if (e.key === KEY || e.key === null) { items = parseItems(localStorage.getItem(KEY)); render(); }
-  });
-
-  render();
-</script>
+<div id="root"></div>
+<script type="module" src="/main.jsx"></script>
 </body>
 </html>
