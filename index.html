@@ -21,6 +21,11 @@
   .bob { animation: bob 2.5s ease-in-out infinite alternate; }
   .wheel { transform-box: fill-box; transform-origin: center; animation: spin 1.2s linear infinite; }
   .bulbs { animation: twinkle 1.6s ease-in-out infinite; }
+  .sparks { stroke-dasharray: 3 7; animation: sparks .7s linear infinite; }
+  .sparks + .sparks { stroke-dasharray: 2 9; animation-duration: 1.1s; }
+  .glow { transform-box: fill-box; transform-origin: center; animation: glow 1.3s ease-in-out infinite alternate; }
+  @keyframes sparks { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -110px; } }
+  @keyframes glow { from { transform: scale(.8); } to { transform: scale(1.15); } }
   @keyframes fly { from { transform: translate(1450px, 80px); } 50% { transform: translate(600px, 50px); } to { transform: translate(-250px, 80px); } }
   @keyframes drive { from { transform: translate(-320px, 229px); } to { transform: translate(1260px, 229px); } }
   @keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
@@ -86,6 +91,19 @@
   .confetti i:nth-child(4n) { width: .8rem; height: .8rem; border-radius: 50%; }
   @keyframes fall { to { transform: translate(4rem, calc(100vh + 3rem)) rotate(900deg); } }
 
+  /* Phones: the scene is a band pinned over the page, and Santa and the truck never leave the screen. */
+  @media (max-width: 56rem) and (min-height: 30rem) {
+    html { scroll-padding-bottom: 12rem; }
+    body { padding-bottom: 12.5rem; }
+    .scene { z-index: 1; height: 10.5rem; overflow: hidden; pointer-events: auto; background: linear-gradient(transparent, #2f6273 1.5rem); }
+    .santa { translate: 0 28px; animation: hover 11s ease-in-out infinite alternate; }
+    .truck { animation: cruise 8s ease-in-out infinite alternate; }
+    .road { animation: road .5s linear infinite; }
+    @keyframes hover { from { transform: translate(815px, 58px); } to { transform: translate(590px, 52px); } }
+    @keyframes cruise { from { transform: translate(385px, 229px); } to { transform: translate(560px, 229px); } }
+    @keyframes road { to { stroke-dashoffset: 46px; } }
+  }
+
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
 </style>
 </head>
@@ -105,6 +123,15 @@
       <path d="M15-25Q9-31 11-39M12-32L5-35M18-26Q17-33 21-39M18-32L25-34" fill="none" stroke="#d9b98a" stroke-width="2" stroke-linecap="round"/>
       <circle cx="20" cy="-21" r="1.300" fill="#1d1410"/><circle cx="-17" cy="-4" r="3" fill="#f3e6d2"/>
       <path d="M11-14L20-11" stroke="#d8141c" stroke-width="3"/>
+    </g>
+    <radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".2" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+    <g id="sparkler">
+      <path d="M0 0V-62" stroke="#59636a" stroke-width="2.500"/>
+      <circle class="glow" cy="-62" r="19" fill="url(#glow)"/>
+      <g transform="translate(0 -62)" fill="none" stroke-linecap="round">
+        <path class="sparks" stroke="#fff3c4" stroke-width="1.800" d="M0 0L0-30M0 0L15-26M0 0L28-14M0 0L31 3M0 0L23 19M0 0L-23 19M0 0L-31 3M0 0L-28-14M0 0L-15-26"/>
+        <path class="sparks" stroke="#ffc23d" stroke-width="1.500" d="M0 0L7-24M0 0L20-19M0 0L26-5M0 0L22 9M0 0L9 20M0 0L-9 20M0 0L-22 9M0 0L-26-5M0 0L-20-19M0 0L-7-24"/>
+      </g>
     </g>
     <g id="wheel">
       <circle r="10" fill="#15191c"/><circle r="5.500" fill="#c9d2d6"/>
@@ -128,8 +155,10 @@
     <path d="M12 16h20v18H12zM58 16h20v18H58z" fill="#ffd56b"/>
   </g>
   <path d="M0 215Q300 165 640 205T1200 190V240H0Z" fill="#fff"/>
+  <use href="#sparkler" x="110" y="205"/><use href="#sparkler" x="310" y="200"/><use href="#sparkler" x="420" y="200"/><use href="#sparkler" x="595" y="206"/>
+  <use href="#sparkler" x="780" y="215"/><use href="#sparkler" x="1025" y="214"/>
   <path d="M0 219H1200V240H0Z" fill="#3d4d57"/>
-  <path d="M0 230H1200" stroke="#e8eef0" stroke-width="1.500" stroke-dasharray="26 20"/>
+  <path class="road" d="M0 230H1200" stroke="#e8eef0" stroke-width="1.500" stroke-dasharray="26 20"/>
   <g class="santa"><g class="bob"><g transform="scale(-1 1)">
     <path d="M62-20L118-12L168-12" fill="none" stroke="#d9a62e" stroke-width="1.500"/>
     <use href="#deer" x="118"/><use href="#deer" x="168"/><circle cx="199" cy="-17" r="3.500" fill="#ff3b3b"/>
