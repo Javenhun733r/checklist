@@ -95,11 +95,11 @@
   @media (max-width: 56rem) and (min-height: 30rem) {
     html { scroll-padding-bottom: 12rem; }
     body { padding-bottom: 12.5rem; }
-    .scene { z-index: 1; height: 10.5rem; overflow: hidden; pointer-events: auto; background: linear-gradient(transparent, #2f6273 1.5rem); }
-    .santa { translate: 0 28px; animation: hover 11s ease-in-out infinite alternate; }
+    .scene { z-index: 1; height: 10.5rem; pointer-events: auto; background: linear-gradient(transparent, #2f6273 1.5rem); }
+    .santa { transform: translate(690px, 86px); animation: hover 11s ease-in-out infinite alternate; }
     .truck { animation: cruise 8s ease-in-out infinite alternate; }
     .road { animation: road .5s linear infinite; }
-    @keyframes hover { from { transform: translate(815px, 58px); } to { transform: translate(590px, 52px); } }
+    @keyframes hover { from { transform: translate(815px, 88px); } to { transform: translate(590px, 84px); } }
     @keyframes cruise { from { transform: translate(385px, 229px); } to { transform: translate(560px, 229px); } }
     @keyframes road { to { stroke-dashoffset: 46px; } }
   }
