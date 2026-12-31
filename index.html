@@ -9,13 +9,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&text=Coca-Cola&display=swap">
 <style>
   :root { color-scheme: light; --night: #0b2333; --paper: #fffaf0; --ink: #1d2b28; --muted: #5a6762; --line: #e6dcc6; --red: #b3202c; --gold: #f2b632; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; padding: 1rem 1rem 13rem; overflow-x: hidden; font: 1.125rem/1.5 system-ui, sans-serif; background: linear-gradient(var(--night), #1d4a5c 60%, #4f8390) fixed var(--night); color: var(--ink); }
-  .scene { position: fixed; z-index: -1; left: 0; bottom: 0; width: 100%; height: 15rem; pointer-events: none; }
+  .scene { position: fixed; z-index: -1; left: 0; bottom: 0; width: 100%; height: max(15rem, 20vw); overflow: visible; pointer-events: none; }
+  /* The base transforms are the resting places when animations are turned off. */
+  .santa { transform: translate(690px, 65px); animation: fly 32s linear infinite; }
+  .truck { transform: translate(480px, 229px); animation: drive 24s linear infinite; }
+  .bob { animation: bob 2.5s ease-in-out infinite alternate; }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: spin 1.2s linear infinite; }
+  .bulbs { animation: twinkle 1.6s ease-in-out infinite; }
+  @keyframes fly { from { transform: translate(1450px, 80px); } 50% { transform: translate(600px, 50px); } to { transform: translate(-250px, 80px); } }
+  @keyframes drive { from { transform: translate(-320px, 229px); } to { transform: translate(1260px, 229px); } }
+  @keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+  @keyframes spin { to { transform: rotate(1turn); } }
   .moon { position: fixed; z-index: -1; top: 3rem; right: 9vw; width: 5rem; height: 5rem; border-radius: 50%; background: #fdf3d3; box-shadow: 0 0 4rem 1rem #fdf3d366; }
-  @media (max-width: 56rem) { .moon { display: none; } }
+  @media (max-width: 56rem) { .moon { display: none; } body { padding-bottom: 18rem; } }
 
   /* Snow: each layer slides down by exactly one tile, so the loop has no seam. */
   body::before, body::after { content: ''; position: fixed; inset: -20rem 0 0; z-index: -1; pointer-events: none; background-size: 20rem 20rem; animation: snow 24s linear infinite; }
@@ -87,6 +98,18 @@
       <path d="M0-100L20-66H11L29-38H17L36-10H-36L-17-38H-29L-11-66H-20Z" fill="#17513f"/>
       <path d="M0-100L20-66Q10-74 0-68T-20-66ZM11-66L29-38Q15-47 0-41T-29-38L-11-66Q0-60 11-66Z" fill="#eef7fa"/>
     </g>
+    <g id="deer">
+      <path d="M-11 4L-20 17M-8 5L-12 19M10 4L20 14M7 5L15 19" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-16-2Q-14-9 0-8Q9-8 13-20L21-17Q18 6 4 7H-10Q-17 6-16-2Z" fill="#8a5a35"/>
+      <path d="M12-25Q20-29 31-18Q30-13 20-14Q12-15 12-25Z" fill="#8a5a35"/>
+      <path d="M15-25Q9-31 11-39M12-32L5-35M18-26Q17-33 21-39M18-32L25-34" fill="none" stroke="#d9b98a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="20" cy="-21" r="1.300" fill="#1d1410"/><circle cx="-17" cy="-4" r="3" fill="#f3e6d2"/>
+      <path d="M11-14L20-11" stroke="#d8141c" stroke-width="3"/>
+    </g>
+    <g id="wheel">
+      <circle r="10" fill="#15191c"/><circle r="5.500" fill="#c9d2d6"/>
+      <path class="wheel" d="M-5 0H5M0-5V5" stroke="#5c676c" stroke-width="1.500"/>
+    </g>
   </defs>
   <path d="M0 130Q200 60 420 120T820 105T1200 120V240H0Z" fill="#8fb7c2"/>
   <g opacity=".75">
@@ -98,13 +121,46 @@
   <use href="#fir" transform="translate(200 165) scale(1.150)"/><use href="#fir" transform="translate(275 168) scale(.8)"/>
   <use href="#fir" transform="translate(530 190) scale(.9)"/><use href="#fir" transform="translate(655 192) scale(1.100)"/>
   <use href="#fir" transform="translate(1060 175) scale(1.200)"/><use href="#fir" transform="translate(1140 172) scale(.85)"/>
-  <g transform="translate(900 125)">
+  <g transform="translate(900 139)">
     <path d="M62-28h12v-26h-12z" fill="#6b3a30"/>
     <path d="M0 0h90v55H0z" fill="#8a4a38"/>
     <path d="M-12 4L45-42 102 4Z" fill="#fff"/>
     <path d="M12 16h20v18H12zM58 16h20v18H58z" fill="#ffd56b"/>
   </g>
   <path d="M0 215Q300 165 640 205T1200 190V240H0Z" fill="#fff"/>
+  <path d="M0 219H1200V240H0Z" fill="#3d4d57"/>
+  <path d="M0 230H1200" stroke="#e8eef0" stroke-width="1.500" stroke-dasharray="26 20"/>
+  <g class="santa"><g class="bob"><g transform="scale(-1 1)">
+    <path d="M62-20L118-12L168-12" fill="none" stroke="#d9a62e" stroke-width="1.500"/>
+    <use href="#deer" x="118"/><use href="#deer" x="168"/><circle cx="199" cy="-17" r="3.500" fill="#ff3b3b"/>
+    <path d="M6-22Q-4-52 14-52L11-58H23L20-52Q38-48 32-20Z" fill="#9a6a3c"/>
+    <path d="M32-14Q30-42 46-42T61-14Z" fill="#d8141c"/>
+    <path d="M32-20H61" stroke="#1d1410" stroke-width="4"/><path d="M44-20H50" stroke="#ffd56b" stroke-width="4"/>
+    <path d="M52-34L68-26" stroke="#d8141c" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="-25" r="3.500" fill="#fff"/>
+    <circle cx="48" cy="-49" r="8" fill="#f3c6a5"/>
+    <path d="M40-49Q42-45 48-46T57-48Q59-33 50-32T40-49Z" fill="#fff"/>
+    <circle cx="52" cy="-51" r="1.200" fill="#1d1410"/><circle cx="56" cy="-48" r="2" fill="#e58a77"/>
+    <path d="M39-54Q42-70 32-68Q43-78 57-55Z" fill="#d8141c"/><circle cx="31" cy="-67" r="4" fill="#fff"/>
+    <path d="M39-55L57-56" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-2-32Q8-32 12-20H56Q70-20 74-36Q86-30 76-12Q71-3 58-3H14Q-2-3-2-32Z" fill="#a3131d" stroke="#f2b632" stroke-width="2"/>
+    <path d="M14-3V6M56-3V6M-6 6H72Q88 6 86-7" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round"/>
+  </g></g></g>
+  <g class="truck">
+    <path d="M249-20L330-30V0L249-13Z" fill="#ffe9a3" opacity=".35"/>
+    <path d="M4-12H240V-7H4Z" fill="#22292d"/>
+    <rect y="-72" width="172" height="60" rx="3" fill="#d8141c"/>
+    <path d="M0-24Q45-10 90-20T172-24V-17Q130-24 90-14T0-18Z" fill="#fff"/>
+    <text x="86" y="-34" text-anchor="middle" textLength="126" lengthAdjust="spacingAndGlyphs" font-family="Lobster, cursive" font-size="33" fill="#fff">Coca-Cola</text>
+    <path d="M178-12V-66Q178-70 182-70H206Q214-70 217-60L221-43L245-39Q250-38 250-32V-12Z" fill="#d8141c"/>
+    <path d="M196-62H206Q210-62 212-54L214-43H196Z" fill="#bfe3ee"/>
+    <path d="M194-38V-14M184-64V-14" stroke="#a00d14" stroke-width="1.500"/>
+    <path d="M174-14V-80" stroke="#c9d2d6" stroke-width="4"/>
+    <path d="M241-36V-17M246-36V-17" stroke="#e8eef0" stroke-width="2.500"/><path d="M236-10H254" stroke="#e8eef0" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="248" cy="-19" r="3.500" fill="#fff3c4"/>
+    <path d="M0-72Q20-79 45-75T100-76T172-72V-69H0Z" fill="#fff"/>
+    <path class="bulbs" d="M5-65H168M5-13H168M184-73H206" stroke="#ffd56b" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="0 9"/>
+    <use href="#wheel" x="22" y="-8"/><use href="#wheel" x="46" y="-8"/><use href="#wheel" x="186" y="-8"/><use href="#wheel" x="228" y="-8"/>
+  </g>
 </svg>
 <div id="root"></div>
 <script type="module" src="/main.jsx"></script>
