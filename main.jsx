@@ -54,10 +54,18 @@ function App() {
         ))}
       </div>
     )}
+    <div className="garland" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0 0Q50 200 100 0" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {items.map((_, index) => {
+        const x = (index + 0.5) / items.length;
+        // Same parabola as the wire above, which sags 3rem in the middle.
+        const style = { left: `${x * 100}%`, top: `${12 * x * (1 - x)}rem`, width: `min(.85rem, ${70 / items.length}%)` };
+        return <i key={index} className={index < done ? 'lit' : undefined} style={style} />;
+      })}
+    </div>
     <main>
-      <div className="garland" aria-hidden="true">
-        {items.map((_, index) => <i key={index} className={index < done ? 'lit' : undefined} />)}
-      </div>
       <h1>Новорічний чеклист</h1>
       <p id="progress" role="status">{progress}</p>
       <form onSubmit={add}>
